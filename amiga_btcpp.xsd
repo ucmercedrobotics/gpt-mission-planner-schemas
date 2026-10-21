@@ -18,6 +18,7 @@
     <xs:element name="Sequence" type="BTNodeType" />
     <xs:element name="ReactiveSequence" type="BTNodeType" />
     <xs:element name="Fallback" type="FallbackType" />
+    <xs:element name="IfThenElse" type="IfThenElseType" />
     <xs:element name="RetryUntilSuccessful" type="RetryUntilSuccessfulType" />
 
     <!-- BehaviorTree definition -->
@@ -36,6 +37,7 @@
             <xs:element ref="Sequence" />
             <xs:element ref="ReactiveSequence" />
             <xs:element ref="Fallback" />
+            <xs:element ref="IfThenElse" />
             <xs:element ref="RetryUntilSuccessful" />
         </xs:choice>
     </xs:group>
@@ -49,20 +51,27 @@
             <xs:element name="ApproachGPSWaypoint" type="approachGPSWaypointType" />
             <xs:element name="MoveToRelativeLocation" type="moveToRelativeLocationType" />
             <xs:element name="OrientRobotHeading" type="orientRobotHeadingType" />
-            <xs:element name="FollowPerson" type="followPersonType" />
             <!-- <xs:element name="DetectObject" type="detectObjectType" /> -->
             <xs:element name="MoveArmToPosition" type="moveArmToPositionType" />
             <xs:element name="SampleLeaf" type="sampleLeafType" />
+            <xs:element name="FollowPerson" type="followPersonType" />
+            <xs:element name="MeasureCO2" type="co2SensorType" />
+            <xs:element name="MeasureTemperature" type="temperatureSensorType" />
+            <xs:element name="TakeThermalPicture" type="thermalCameraType" />
+            <xs:element name="ActivateSeeder" type="activateSeederType" />
+            <xs:element name="SowRow" type="plantSeedType" />
+            <xs:element name="DeactivateSeeder" type="deactivateSeederType" />
+            <xs:element name="SelectSeed" type="selectSeedType" />
         </xs:choice>
     </xs:group>
 
     <!-- Conditions -->
-    <!-- <xs:group name="ConditionGroup">
+    <xs:group name="ConditionGroup">
         <xs:choice>
             <xs:element name="CheckValue" type="checkValueType" />
             <xs:element name="AssertTrue" type="assertTrueType" />
         </xs:choice>
-    </xs:group> -->
+    </xs:group>
 
     <!-- Decorators -->
     <xs:group name="DecoratorGroup">
@@ -78,9 +87,9 @@
     <!-- BTNodeType: control + actions only -->
     <xs:complexType name="BTNodeType">
         <xs:sequence>
-            <!-- <xs:group ref="ConditionGroup" minOccurs="0" /> -->
             <xs:choice maxOccurs="unbounded" minOccurs="1">
                 <xs:group ref="ActionGroup" />
+                <xs:group ref="ConditionGroup" />
                 <xs:group ref="ControlFlowGroup" />
             </xs:choice>
         </xs:sequence>
@@ -106,6 +115,15 @@
             <xs:group ref="DecoratorGroup" minOccurs="0"/>
         </xs:sequence>
         <xs:attributeGroup ref="taskIdentity" />
+    </xs:complexType>
+
+    <!-- IfThenElseType: conditional execution -->
+    <xs:complexType name="IfThenElseType">
+        <xs:sequence>
+            <xs:group ref="ConditionGroup" minOccurs="1" maxOccurs="1"/>
+            <xs:element ref="Sequence" minOccurs="1" maxOccurs="1"/>
+            <xs:element ref="Sequence" minOccurs="1" maxOccurs="1"/>
+        </xs:sequence>
     </xs:complexType>
 
     <!-- Leaf node types with attributes -->
@@ -180,6 +198,76 @@
         <xs:attribute name="action_name" type="xs:string" use="required" fixed="follow_person" />
     </xs:complexType>
 
+    <!-- CO2 Sensor -->
+    <xs:complexType name="co2SensorType">
+        <xs:attribute name="name" type="taskNameType" use="required" />
+        <xs:attribute name="action_name" type="xs:string" use="required" fixed="read_co2_sensor" />
+        <xs:attribute name="co2" type="blackboardValueType" use="required" />
+    </xs:complexType>
+
+    <!-- Temperature Sensor -->
+    <xs:complexType name="temperatureSensorType">
+        <xs:attribute name="name" type="taskNameType" use="required" />
+        <xs:attribute name="action_name" type="xs:string" use="required" fixed="read_temperature_sensor" />
+        <xs:attribute name="temperature" type="blackboardValueType" use="required" />
+    </xs:complexType>
+
+    <!-- Thermal Camera -->
+    <xs:complexType name="thermalCameraType">
+        <xs:attribute name="name" type="taskNameType" use="required" />
+        <xs:attribute name="action_name" type="xs:string" use="required" fixed="read_thermal_camera" />
+        <xs:attribute name="avg_cell_temperature" type="blackboardValueType" use="required" />
+    </xs:complexType>
+
+    <!-- Activate Seeder -->
+    <xs:complexType name="activateSeederType">
+        <xs:attribute name="name" type="taskNameType" use="required" />
+        <xs:attribute name="action_name" type="xs:string" use="required" fixed="activate_seeder" />
+        <xs:attribute name="depth" type="xs:decimal" use="required" />
+        <xs:attribute name="spacing" type="xs:decimal" use="required"/>
+        <xs:attribute name="seedsPerPlant" type="xs:integer" use="required"/>
+    </xs:complexType>
+
+    <!-- Plant Seed -->
+    <xs:complexType name="plantSeedType">
+        <xs:attribute name="name" type="taskNameType" use="required" />
+        <xs:attribute name="action_name" type="xs:string" use="required" fixed="plant_seed" />
+    </xs:complexType>
+
+    <!-- Deactivate Seeder -->
+    <xs:complexType name="deactivateSeederType">
+        <xs:attribute name="name" type="taskNameType" use="required" />
+        <xs:attribute name="action_name" type="xs:string" use="required" fixed="deactivate_seeder" />
+    </xs:complexType>
+
+    <!-- Simple type for seed names -->
+    <xs:simpleType name="seedNameType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="chineseBittermelon"/>
+            <xs:enumeration value="indianBittermelon"/>
+            <xs:enumeration value="longBean"/>
+            <xs:enumeration value="pumpkin"/>
+            <xs:enumeration value="squash"/>
+            <xs:enumeration value="tomato"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Select Seed -->
+    <xs:complexType name="selectSeedType">
+        <xs:attribute name="name" type="taskNameType" use="required" />
+        <xs:attribute name="action_name" type="xs:string" use="required" fixed="select_seed" />
+        <xs:attribute name="seed" type="seedNameType" use="required" />
+    </xs:complexType>
+
+    <!-- TODO: enable these later -->
+    <!-- detectObject -->
+    <!-- <xs:complexType name="detectObjectType">
+        <xs:attribute name="name" type="taskNameType" use="required" />
+        <xs:attribute name="action_name" type="xs:string" use="required" fixed="detect_object" />
+        <xs:attribute name="object" type="xs:string" use="required" />
+        <xs:attribute name="detected" type="blackboardValueType" use="required" />
+    </xs:complexType> -->
+
     <!-- KINOVA ACTIONS -->
     <!-- Simple type for end effector movement types -->
     <xs:simpleType name="armMovementType">
@@ -206,30 +294,25 @@
         <xs:attribute name="yaw" type="xs:decimal" use="optional"/>
     </xs:complexType>
 
-    <!-- TODO: enable these later -->
-    <!-- detectObject -->
-    <!-- <xs:complexType name="detectObjectType">
-        <xs:attribute name="name" type="taskNameType" use="required" />
-        <xs:attribute name="action_name" type="xs:string" use="required" fixed="detect_object" />
-        <xs:attribute name="object" type="xs:string" use="required" />
-        <xs:attribute name="detected" type="blackboardValueType" use="required" />
-    </xs:complexType> -->
-
     <!-- Condition nodes -->
-    <!-- checkValue -->
-    <!-- <xs:complexType name="checkValueType">
-        <xs:attribute name="comp" type="comparisonType" use="required" />
+
+    <!-- CheckValue: SUCCESS if the blackboard entry `value` compared (`comp`) against
+         `threshold` holds, e.g. value="{co2_tree_10}" comp="gt" threshold="800". -->
+    <xs:complexType name="checkValueType">
+        <xs:attribute name="name" type="taskNameType" use="required" />
         <xs:attribute name="value" type="blackboardValueType" use="required" />
+        <xs:attribute name="comp" type="comparisonType" use="required" />
         <xs:attribute name="threshold" type="xs:decimal" use="required" />
-    </xs:complexType> -->
+    </xs:complexType>
 
-    <!-- AssertTrue -->
-    <!-- Assumed to be true -->
-    <!-- <xs:complexType name="assertTrueType">
+    <!-- AssertTrue: SUCCESS if the boolean blackboard entry `result` is true,
+         e.g. result="{object_detected}". -->
+    <xs:complexType name="assertTrueType">
+        <xs:attribute name="name" type="taskNameType" use="required" />
         <xs:attribute name="result" type="blackboardValueType" use="required" />
-    </xs:complexType> -->
+    </xs:complexType>
 
-    <!-- Comparison types for ValueCondition -->
+    <!-- Comparison operators for CheckValue -->
     <xs:simpleType name="comparisonType">
         <xs:restriction base="xs:string">
             <xs:enumeration value="lt" />
