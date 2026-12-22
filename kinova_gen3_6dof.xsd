@@ -17,9 +17,6 @@
     <!-- Control nodes -->
     <xs:element name="Sequence" type="BTNodeType" />
     <xs:element name="Fallback" type="FallbackType" />
-    <xs:element name="Parallel" type="BTNodeType" />
-    <xs:element name="Inverter" type="BTNodeType" />
-    <xs:element name="Repeat" type="BTNodeType" />
 
     <!-- BehaviorTree definition -->
     <xs:element name="BehaviorTree">
@@ -36,9 +33,6 @@
         <xs:choice>
             <xs:element ref="Sequence" />
             <xs:element ref="Fallback" />
-            <xs:element ref="Parallel" />
-            <xs:element ref="Inverter" />
-            <xs:element ref="Repeat" />
         </xs:choice>
     </xs:group>
 
